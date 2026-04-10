@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini WebGIS</title>
+    <style>
+        #map {
+			margin-top: 15px;
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, lightblue, lightgreen);
+            position: relative;
+            border: 1px solid #ccc;
+            overflow: hidden;
+        }
+
+        .marker {
+            width: 14px;
+            height: 14px;
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .red { background: red; }
+        .blue { background: blue; }
+        .green { background: green; }
+    </style>
+</head>
+
+<body>
+    <h2>Mini WebGIS</h2>
+    <p style="margin-top: -10px;">Nama: Aura Hanadia Putri Muslim || NIM: 24/539596/SV/24629</p>
+    
+	<button id="btnAdd">Add Marker</button>
+	<select id="colorSelect">
+		<option value="red">Merah</option>
+		<option value="blue">Biru</option>
+		<option value="green">Hijau</option>
+	</select>
+    <button id="btnClear">Clear Marker</button>
+	<select id="clearSelect">
+		<option value="all">Semua</option>
+		<option value="red">Merah</option>
+		<option value="blue">Biru</option>
+		<option value="green">Hijau</option>
+	</select>
+    <br><br>
+	<label><input type="checkbox" id="redCheck" checked> Merah</label>
+	<label><input type="checkbox" id="blueCheck" checked> Biru</label>
+	<label><input type="checkbox" id="greenCheck" checked> Hijau</label>
+
+    <div id="map"></div>
+
+<script>
+let map = document.getElementById("map");
+let markers = [];
+let layerVisible = true;
+function updateAllMarkers() {
+    let redOn = document.getElementById("redCheck").checked;
+    let blueOn = document.getElementById("blueCheck").checked;
+    let greenOn = document.getElementById("greenCheck").checked;
+
+    markers.forEach(m => {
+        if (m.type === "red") {
+            m.updateVisibility(redOn);
+        } else if (m.type === "blue") {
+            m.updateVisibility(blueOn);
+        } else if (m.type === "green") {
+            m.updateVisibility(greenOn);
+        }
+    });
+}
+
+// =====================
+// CLASS MARKER (OOP)
+// =====================
+class Marker {
+    constructor(x, y, type) {
+        this.x = x;
+        this.y = y;
+        this.type = type;
+
+        this.element = document.createElement("div");
+        this.element.className = "marker " + type;
+
+        this.element.style.left = x + "px";
+        this.element.style.top = y + "px";
+
+        this.element.addEventListener("click", () => this.onClick());
+    }
+
+    onClick() {
+        alert("Marker " + this.type + " clicked!");
+    }
+
+    addTo(map) {
+        map.appendChild(this.element);
+    }
+
+    remove() {
+        this.element.remove();
+    }
+
+    setVisibility(visible) {
+        this.element.style.display = visible ? "block" : "none";
+    }
+	
+	updateVisibility(visible) {
+		this.element.style.display = visible ? "block" : "none";
+	}
+}
+
+// =====================
+// ADD MARKER
+// =====================
+document.getElementById("btnAdd").addEventListener("click", function() {
+    let x = Math.random() * (map.clientWidth - 14);
+    let y = Math.random() * (map.clientHeight - 14);
+
+    let selectedColor = document.getElementById("colorSelect").value;
+
+    let marker = new Marker(x, y, selectedColor);
+    marker.addTo(map)
+	updateAllMarkers();
+
+    markers.push(marker);
+});
+
+// =====================
+// CLEAR ALL MARKERS
+// =====================
+document.getElementById("btnClear").addEventListener("click", function() {
+    let selected = document.getElementById("clearSelect").value;
+
+    if (selected === "all") {
+        markers.forEach(m => m.remove());
+        markers = [];
+    } else {
+        markers = markers.filter(m => {
+            if (m.type === selected) {
+                m.remove();
+                return false; // hapus dari array
+            }
+            return true; // tetap disimpan
+        });
+    }
+});
+
+document.getElementById("redCheck").addEventListener("change", updateAllMarkers);
+document.getElementById("blueCheck").addEventListener("change", updateAllMarkers);
+document.getElementById("greenCheck").addEventListener("change", updateAllMarkers);
+
+</script>
+
+</body>
+</html> 
